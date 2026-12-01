@@ -479,7 +479,7 @@ class LessParser:
         p[0] = Property([p[1], [p[2]]], p.lineno(3))
 
     def p_prop_open_ie_hack(self, p):
-        """prop_open               : '*' prop_open"""
+        """prop_open               : asterisk prop_open"""
         p[0] = (p[1][0], p[2][0])
 
     def p_prop_open(self, p):
@@ -557,11 +557,9 @@ class LessParser:
         """identifier_group          : identifier_group child_selector ident_parts
         | identifier_group '+' ident_parts
         | identifier_group general_sibling_selector ident_parts
-        | identifier_group '*'
         """
         p[1].extend([p[2]])
-        if len(p) > 3:
-            p[1].extend(p[3])
+        p[1].extend(p[3])
         p[0] = p[1]
 
     def p_identifier_group(self, p):
@@ -658,8 +656,7 @@ class LessParser:
     #
 
     def p_selector(self, p):
-        """selector                  : '*'
-        | '+'
+        """selector                  : '+'
         | child_selector
         | general_sibling_selector
         """
@@ -667,6 +664,7 @@ class LessParser:
 
     def p_ident_part(self, p):
         """ident_part                : iclass
+        | asterisk %prec '*'
         | id
         | dom
         | combinator
@@ -765,10 +763,13 @@ class LessParser:
         """expression             : expression '+' expression
         | expression '-' expression
         | expression '/' expression
-        | expression '*' expression
         | word '/' expression
         """
         p[0] = Expression(list(p)[1:], 0)
+
+    def p_expression_multiply(self, p):
+        """expression             : expression asterisk expression %prec '*'"""
+        p[0] = Expression([p[1], "*", p[3]], 0)
 
     def p_expression_p_neg(self, p):
         """expression             : '-' t_popen expression t_pclose"""
@@ -944,6 +945,12 @@ class LessParser:
     def p_media_type(self, p):
         """media_type                : css_media_type
         | css_media_type t_ws
+        """
+        p[0] = tuple(list(p)[1:])
+
+    def p_asterisk(self, p):
+        """asterisk                  : '*' t_ws
+        | '*'
         """
         p[0] = tuple(list(p)[1:])
 

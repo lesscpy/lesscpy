@@ -91,6 +91,7 @@ class LessLexer:
         "t_not",
         "t_only",
         "&",
+        "*",
     }
     significant_ws.update(reserved.tokens.values())
 
@@ -339,6 +340,12 @@ class LessLexer:
     def t_newline(self, t):
         r"[\n\r]+"
         t.lexer.lineno += t.value.count("\n")
+
+        # A newline after a universal selector can be a descendant combinator.
+        if self.last and self.last.type == "*":
+            t.type = "t_ws"
+            t.value = " "
+            return t
 
     def t_css_comment(self, t):
         r"(/\*(.|\n|\r)*?\*/)"

@@ -14,7 +14,7 @@ class TestIdentifier(unittest.TestCase):
             (["a", ".scope"], "a.scope"),
             (["a", ">", "p", ">", "h2"], "a > p > h2"),
             (["a", "~", "p", "+", "h2"], "a ~ p + h2"),
-            (["*", "html"], "* html"),
+            (["*", " ", "html"], "* html"),
         ]:
             t, r = i
             id = Identifier(t, 0)
