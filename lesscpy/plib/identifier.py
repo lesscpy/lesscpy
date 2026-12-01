@@ -58,9 +58,7 @@ class Identifier(Node):
         else:
             self.subparse = False
             for n in utility.flatten(self.tokens):
-                if n == "*":
-                    name.append("* ")
-                elif n in ">+~":
+                if n in ">+~":
                     if name and name[-1] == " ":
                         name.pop()
                     name.append(f"?{n}?")
