@@ -9,6 +9,7 @@
 .. moduleauthor:: Johann T. Mariusson <jtm@robot.is>
 """
 
+from lesscpy import __version__
 from lesscpy.lessc import formatter, lexer, parser
 import argparse
 import copy
@@ -19,7 +20,7 @@ import sys
 
 sys.path.append(os.path.abspath(os.path.dirname(__file__)))
 
-VERSION_STR = "Lesscpy compiler 0.9h"
+VERSION_STR = f"Lesscpy compiler {__version__}"
 
 
 def ldirectory(inpath, outpath, args, scope):
