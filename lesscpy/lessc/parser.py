@@ -700,6 +700,7 @@ class LessParser:
         | t_colon css_filter
         | t_colon css_filter t_ws
         | t_colon t_colon word
+        | t_colon t_colon property
         | t_colon t_colon vendor_property
         """
         p[0] = list(p)[1:]
