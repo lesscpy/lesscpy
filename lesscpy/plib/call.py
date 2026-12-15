@@ -18,7 +18,30 @@ import lesscpy.lessc.color as Color
 from lesscpy.lessc import utility
 from lesscpy.lib.colors import lessColors
 
+from .expression import Expression
+from .negated_expression import NegatedExpression
 from .node import Node
+
+
+def _css_math_token(token, scope):
+    if isinstance(token, Expression):
+        return token.css_math(scope, _css_math_token)
+    if isinstance(token, NegatedExpression):
+        operand = _css_math_token(token.tokens[0], scope)
+        value = "".join(map(str, token.process([operand], scope))).strip()
+        return f"(-1 * ({value}))"
+    if isinstance(token, Call):
+        name = "".join(token.tokens[0])
+        if name.lower() in ("calc", "min", "max", "clamp"):
+            return name + "".join(_parse_css_math(token, scope))
+    return token
+
+
+def _parse_css_math(call, scope):
+    tokens = [
+        _css_math_token(token, scope) for token in utility.flatten(call.tokens[1:])
+    ]
+    return call.process(tokens, scope)
 
 
 class Call(Node):
@@ -38,7 +61,10 @@ class Call(Node):
             scope (Scope): Current scope
         """
         name = "".join(self.tokens[0])
-        parsed = self.process(self.tokens[1:], scope)
+        if name.lower() == "calc":
+            parsed = _parse_css_math(self, scope)
+        else:
+            parsed = self.process(self.tokens[1:], scope)
 
         if name == "%(":
             name = "sformat"

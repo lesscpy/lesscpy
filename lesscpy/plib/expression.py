@@ -20,6 +20,17 @@ class Expression(Node):
     and unary negation (handled in the NegatedExpression class).
     """
 
+    grouped = False
+
+    def css_math(self, scope, render_token):
+        """Serialize arithmetic for evaluation by the browser."""
+        parts = [
+            "".join(map(str, self.process([render_token(part, scope)], scope))).strip()
+            for part in self.tokens
+        ]
+        expression = " ".join(parts)
+        return f"({expression})" if self.grouped else expression
+
     def parse(self, scope):
         """Parse Node
         args:

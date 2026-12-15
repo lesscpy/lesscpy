@@ -1,0 +1,12 @@
+@offset: 30px * 10;
+
+.mixed-units {
+    min-height: calc(100vh - 300px);
+    max-height: calc(100vh - @offset);
+    height: calc((100vh - @offset) / 2);
+    width: calc(100% - 30px);
+    max-width: calc(50vw + 10px);
+    padding: calc(min(100vh - @offset, 500px) / 2);
+    top: calc(-(100vh - 25px));
+    margin: (20px - 8px) / 2;
+}
