@@ -7,4 +7,9 @@
 	padding: calc(min(100vh - 300px,500px) / 2);
 	top: calc((-1 * (100vh - 25px)));
 	margin: 6px;
+	left: calc(12px);
+	right: calc(-3em);
+	bottom: calc(100% - (12px));
+	padding-left: calc(7px);
+	padding-right: calc(15%);
 }
