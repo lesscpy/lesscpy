@@ -499,6 +499,11 @@ class LessParser:
         | style_list t_comma style
         | style_list t_ws style
         """
+        # Bare CSS tokens are represented by tuples in this grammar.
+        previous = p[1][-1]
+        has_separator = isinstance(previous, Call) and previous.followed_by_whitespace
+        if len(p) == 3 and has_separator and isinstance(p[2], tuple):
+            previous.space_after = True
         p[1].extend(list(p)[2:])
         p[0] = p[1]
 
@@ -722,6 +727,7 @@ class LessParser:
         | ms_filter t_popen argument_list t_pclose
         """
         p[0] = Call(list(p)[1:], 0)
+        p[0].followed_by_whitespace = getattr(p.slice[-1], "followed_by_whitespace", False)
 
     #
     #    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

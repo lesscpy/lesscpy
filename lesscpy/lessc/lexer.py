@@ -376,6 +376,7 @@ class LessLexer:
 
     def t_parn_t_pclose(self, t):
         r"\)"
+        t.followed_by_whitespace = t.lexer.lexdata[t.lexpos + 1:t.lexpos + 2].isspace()
         t.lexer.pop_state()
         return t
 
