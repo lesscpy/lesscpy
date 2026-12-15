@@ -1,0 +1,72 @@
+@color: #000;
+@size: 1px;
+@global-size: @size + 1px;
+
+.mixin(@color) {
+    color: @color;
+}
+
+.with-default(@color: #eee) {
+    color: @color;
+}
+
+.palette {
+    @accent: #123;
+    .mixin(@color) {
+        color: @color;
+        background-color: @accent;
+    }
+}
+
+.pick(@value) when (@value > 5) {
+    height: @value;
+}
+
+.pick(@other) {
+    width: @other;
+}
+
+.export-values(@size) {
+    @calculated: @size + 2px;
+    @alias: @size;
+    @late: @later;
+    @label: "size-@{size}";
+}
+
+.outer {
+    .mixin(#ccc);
+    border-color: @color;
+}
+
+.repeated {
+    @color: #bbb;
+    @accent: #456;
+    .mixin(#ddd);
+    .mixin(@color);
+    .with-default();
+    .palette > .mixin(@accent);
+    border-color: @color;
+}
+
+.guard {
+    @value: 2;
+    .pick(@value + 1);
+    margin: @value;
+}
+
+.export-expression {
+    .export-values(3px);
+    width: @calculated;
+    height: @global-size;
+}
+
+.export-alias {
+    @size: 2px;
+    .export-values(3px);
+    .export-values(4px);
+    @later: 7px;
+    width: @alias;
+    height: @late;
+    margin: @size;
+    content: @label;
+}

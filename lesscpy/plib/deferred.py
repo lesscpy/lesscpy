@@ -79,34 +79,59 @@ class Deferred(Node):
                 scope.current = None
 
         if mixins:
-            for mixin in mixins:
-                scope.current = scope.real[-1] if scope.real else None
-                res = mixin.call(scope, args)
-                if res:
-                    # Add variables to scope to support
-                    # closures
-                    [scope.add_variable(v) for v in mixin.vars]
-                    scope.deferred = ident
-                    break
-
-        if res:
-            store = [t for t in scope.deferred.parsed[-1]] if scope.deferred else False
-            tmp_res = []
-            for p in res:
-                if p:
-                    if isinstance(p, Deferred):
-                        tmp_res.append(p.parse(scope, depth=depth + 1))
-                    else:
-                        tmp_res.append(p.parse(scope))
-            res = tmp_res
-            # res = [p.parse(scope, depth=depth+1) for p in res if p]
-            while any(t for t in res if isinstance(t, Deferred)):
-                res = [p.parse(scope) for p in res if p]
-            if store:
-                scope.deferred.parsed[-1] = store
+            res = self._call_mixins(ident, mixins, args, scope, depth)
+        elif res:
+            res = self._parse_result(res, scope, depth)
 
         if error and not res:
             raise SyntaxError(f"NameError `{ident.raw(True)}`")
+        return res
+
+    def _call_mixins(self, ident, mixins, args, scope, depth):
+        variables = scope[-1]["__variables__"]
+        caller_variables = variables.copy()
+        for mixin in mixins:
+            parameters = mixin.parameter_names()
+            scope.current = scope.real[-1] if scope.real else None
+            try:
+                body = mixin.call(scope, args)
+                if body:
+                    for variable in mixin.vars:
+                        if variable.name not in parameters:
+                            scope.add_variable(variable)
+                    scope.deferred = ident
+                    before_body = variables.copy()
+                    result = self._parse_result(body, scope, depth)
+                    bindings = {
+                        name: variables[name].value for name in parameters & variables.keys()
+                    }
+                    for name in variables.keys() - parameters:
+                        variable = variables[name]
+                        if variable is before_body.get(name):
+                            continue
+                        bound = variable.bind_parameters(bindings)
+                        if bound is not variable:
+                            bound.parse(scope)
+                    return result
+            finally:
+                for name in parameters:
+                    if name in caller_variables:
+                        variables[name] = caller_variables[name]
+                    else:
+                        variables.pop(name, None)
+        return False
+
+    def _parse_result(self, res, scope, depth):
+        store = [t for t in scope.deferred.parsed[-1]] if scope.deferred else False
+        res = [
+            p.parse(scope, depth=depth + 1) if isinstance(p, Deferred) else p.parse(scope)
+            for p in res
+            if p
+        ]
+        while any(t for t in res if isinstance(t, Deferred)):
+            res = [p.parse(scope) for p in res if p]
+        if store:
+            scope.deferred.parsed[-1] = store
         return res
 
     def copy(self):

@@ -48,6 +48,15 @@ class Mixin(Node):
         """
         return self.name.raw()
 
+    def parameter_names(self):
+        names = {"@arguments"}
+        for arg in self.args:
+            if isinstance(arg, Variable):
+                arg = arg.tokens[0]
+            if utility.is_variable(arg):
+                names.add(arg[0] if isinstance(arg, tuple) else arg)
+        return names
+
     def parse_args(self, args, scope):
         """Parse arguments to mixin. Add them to the scope
         as variables. Sets upp special variable @arguments
