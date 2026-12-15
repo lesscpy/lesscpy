@@ -70,3 +70,18 @@
     margin: @size;
     content: @label;
 }
+
+.export-indirect(@key, @length) {
+    @out: @@key;
+}
+
+.indirect {
+    @key: "other";
+    @other: 8px;
+    .export-indirect("later", 3px);
+    @later: 4px;
+    width: @out;
+    .export-indirect("length", 5px);
+    height: @out;
+    margin: @@key;
+}

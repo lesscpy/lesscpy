@@ -24,3 +24,8 @@
 	margin: 2px;
 	content: "size-4px";
 }
+.indirect {
+	width: 4px;
+	height: 5px;
+	margin: 8px;
+}

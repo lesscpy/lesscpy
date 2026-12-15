@@ -18,9 +18,18 @@ def _bind_parameters(value, bindings):
     if isinstance(value, str) and value.startswith("@"):
         interpolated = value.startswith("@{")
         name = "@" + value[2:-1] if interpolated else value
+        indirect = value.startswith("@@")
+        if indirect:
+            name = value[1:]
         if name in bindings:
             remaining = {key: arg for key, arg in bindings.items() if key != name}
             bound = _bind_parameters(bindings[name], remaining)
+            if indirect:
+                # Bind the name now, but let caller variables resolve later.
+                key = next(utility.flatten(bound), None)
+                if isinstance(key, str):
+                    return _bind_parameters("@" + utility.destring(key), remaining)
+                return value
             if interpolated and bound and isinstance(bound[0], str):
                 return [utility.destring(bound[0]), *bound[1:]]
             return bound
