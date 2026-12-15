@@ -17,6 +17,9 @@ from ply import lex
 from lesscpy.lib import css, dom, reserved
 
 
+_CSS_COMMENT = r"/\*(?:.|\n|\r)*?\*/"
+
+
 class LessLexer:
     states = (
         ("parn", "inclusive"),
@@ -347,8 +350,8 @@ class LessLexer:
             t.value = " "
             return t
 
+    @lex.TOKEN(_CSS_COMMENT)
     def t_css_comment(self, t):
-        r"(/\*(.|\n|\r)*?\*/)"
         t.lexer.lineno += t.value.count("\n")
 
     def t_less_comment(self, t):
@@ -398,6 +401,12 @@ class LessLexer:
 
     def t_t_tilde(self, t):
         r"~"
+        return t
+
+    @lex.TOKEN(_CSS_COMMENT + r"[ \t\f\v\r\n]*")
+    def t_escapequotes_escapeapostrophe_css_string(self, t):
+        # Keep whitespace after the literal comment in the same string token.
+        t.lexer.lineno += t.value.count("\n")
         return t
 
     def t_escapequotes_less_variable(self, t):

@@ -1,0 +1,7 @@
+#output-block {
+	--double: /* // Not commented out // */;
+	--single: /* also preserved */;
+	--inline: before /* test */ after;
+	--quoted-double: "/* kept in double quotes */";
+	--quoted-single: '/* kept in single quotes */';
+}

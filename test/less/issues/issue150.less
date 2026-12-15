@@ -1,0 +1,12 @@
+/* This block comment is stripped. */
+@double: ~"/* // Not commented out // */";
+@single: ~'/* also preserved */';
+@inline: ~"before /* test */ after";
+
+#output-block {
+    --double: @double; /* This block comment is stripped too. */
+    --single: @single;
+    --inline: @inline;
+    --quoted-double: "/* kept in double quotes */";
+    --quoted-single: '/* kept in single quotes */';
+}
