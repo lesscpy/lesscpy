@@ -673,7 +673,9 @@ class LessParser:
         p[0] = p[1]
 
     def p_ident_part_aux(self, p):
-        """ident_part                : combinator vendor_property"""
+        """ident_part                : combinator vendor_property
+        | combinator word
+        """
         p[0] = [p[1], p[2]]
 
     #
