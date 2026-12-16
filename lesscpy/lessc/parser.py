@@ -778,6 +778,8 @@ class LessParser:
     def p_expression_p(self, p):
         """expression             : t_popen expression t_pclose"""
         p[0] = p[2]
+        if isinstance(p[0], Expression):
+            p[0].grouped = True
 
     def p_expression(self, p):
         """expression              : factor"""

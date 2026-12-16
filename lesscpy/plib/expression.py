@@ -8,6 +8,7 @@
 """
 
 import operator
+import re
 
 from lesscpy.lessc import color, utility
 
@@ -19,6 +20,43 @@ class Expression(Node):
     color expressions (handled in the color class)
     and unary negation (handled in the NegatedExpression class).
     """
+
+    grouped = False
+
+    def css_math(self, scope, render_token):
+        """Serialize arithmetic for evaluation by the browser."""
+        return self._css_operand(scope, render_token)[0]
+
+    def _css_operand(self, scope, render_token):
+        """Keep browser math intact, tracking simple numbers for Less unit inheritance."""
+        def operand(token):
+            if isinstance(token, Expression):
+                return token._css_operand(scope, render_token)
+            parsed = self.process([render_token(token, scope)], scope)
+            text = "".join(map(str, parsed)).strip()
+            if re.fullmatch(r"-?(?:\d*\.\d+|\d+)(?:[a-zA-Z]+|%)?", text):
+                return text, utility.analyze_number(text)
+            return text, None
+
+        left, a = operand(self.tokens[0])
+        op = self.tokens[1]
+        right, b = operand(self.tokens[2])
+        text = f"{left} {op} {right}"
+        number = None
+        if a and b:
+            x, ux = a
+            y, uy = b
+            # CSS cannot add a number to a dimension. Less gives the
+            # number the other operand's unit, including in nested sums.
+            additive = op in ("+", "-") and (ux == uy or not ux or not uy)
+            product = op == "*" and not (ux and uy)
+            quotient = op == "/" and not uy and y != 0
+            if additive or product or quotient:
+                value = self.operate(x, y, op)
+                number = value, ux or uy
+                if additive and ux != uy:
+                    text = str(value) + (ux or uy)
+        return (f"({text})" if self.grouped else text), number
 
     def parse(self, scope):
         """Parse Node
