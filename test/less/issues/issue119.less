@@ -1,0 +1,29 @@
+.button {
+    &OK {
+        background-image: url("ok.png");
+    }
+
+    &-OK {
+        color: red;
+    }
+
+    &Div {
+        color: blue;
+    }
+
+    & OK {
+        color: black;
+    }
+
+    & .child {
+        color: green;
+    }
+
+    & > .child {
+        display: block;
+    }
+
+    & + & {
+        display: inline;
+    }
+}
