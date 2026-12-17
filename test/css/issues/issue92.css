@@ -1,0 +1,31 @@
+.outer {
+	color: #cccccc;
+	border-color: #000000;
+}
+.repeated {
+	color: #dddddd;
+	color: #bbbbbb;
+	color: #eeeeee;
+	color: #445566;
+	background-color: #112233;
+	border-color: #bbbbbb;
+}
+.guard {
+	width: 3;
+	margin: 2;
+}
+.export-expression {
+	width: 5px;
+	height: 2px;
+}
+.export-alias {
+	width: 4px;
+	height: 7px;
+	margin: 2px;
+	content: "size-4px";
+}
+.indirect {
+	width: 4px;
+	height: 5px;
+	margin: 8px;
+}
