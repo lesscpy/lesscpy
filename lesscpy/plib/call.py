@@ -53,6 +53,9 @@ class Call(Node):
     unknown(3px)       -->  unknown(3px)
     """
 
+    followed_by_whitespace = False
+    space_after = False
+
     def parse(self, scope):
         """Parse Node within scope.
         The functions ~( and e( map to self.escape
@@ -72,9 +75,10 @@ class Call(Node):
             name = "escape"
         color = Color.Color()
         args = [t for t in parsed if not isinstance(t, str) or t not in "(),"]
-        if hasattr(self, name):
+        function = getattr(self, name, None)
+        if callable(function):
             try:
-                return getattr(self, name)(*args)
+                return function(*args)
             except ValueError:
                 pass
 
@@ -87,7 +91,7 @@ class Call(Node):
                     return result
             except ValueError:
                 pass
-        return name + "".join([p for p in parsed])
+        return name + "".join([p for p in parsed]) + (" " if self.space_after else "")
 
     def escape(self, string, *args):
         """Less Escape.
